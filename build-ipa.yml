@@ -1,38 +1,40 @@
 name: Build IPA
-on:
-  push:
-  workflow_dispatch:
+
+on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
-      - name: Arrange files
+
+      - name: Find project folder
         run: |
-          mkdir -p Sources Resources/Fonts Resources/Assets.xcassets/AppIcon.appiconset
-          mv -f *.swift Sources/ || true
-          mv -f *.ttf Resources/Fonts/ || true
-          mv -f icon.png Resources/Assets.xcassets/AppIcon.appiconset/icon.png || true
-          rm -f Contents*.json
-          echo '{ "info" : { "author" : "xcode", "version" : 1 } }' > Resources/Assets.xcassets/Contents.json
-          echo '{ "images" : [ { "filename" : "icon.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" } ], "info" : { "author" : "xcode", "version" : 1 } }' > Resources/Assets.xcassets/AppIcon.appiconset/Contents.json
-          find . -not -path './.git/*' -type f | sort
+          P=$(dirname "$(find . -name project.yml -not -path './.git/*' | head -n 1)")
+          echo "PROJECT_DIR=$P" >> $GITHUB_ENV
+          echo "Project at: $P"
+          find "$P" -type f | sort
+
       - name: Install XcodeGen
         run: brew install xcodegen
+
       - name: Generate Xcode project
+        working-directory: ${{ env.PROJECT_DIR }}
         run: xcodegen generate
-      - name: Build (unsigned)
+
+      - name: Build unsigned
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
-          xcodebuild -project SpeedoGPS.xcodeproj -scheme SpeedoGPS \
-            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -project SpeedoGPS.xcodeproj -scheme SpeedoGPS -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
       - name: Package IPA
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/SpeedoGPS.app Payload/
           zip -qr SpeedoGPS.ipa Payload
+
       - uses: actions/upload-artifact@v4
         with:
           name: SpeedoGPS-ipa
-          path: SpeedoGPS.ipa
+          path: ${{ env.PROJECT_DIR }}/SpeedoGPS.ipa
