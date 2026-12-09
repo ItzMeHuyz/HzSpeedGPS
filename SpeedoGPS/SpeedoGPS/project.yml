@@ -1,0 +1,44 @@
+name: SpeedoGPS
+options:
+  bundleIdPrefix: com.speedo
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    GENERATE_INFOPLIST_FILE: "NO"
+targets:
+  SpeedoGPS:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.speedo.gps
+        INFOPLIST_FILE: Sources/Info.plist
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: Speedo GPS
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: "Speedo GPS cần vị trí để đo tốc độ và ghi lại hành trình."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Speedo GPS cần vị trí để tiếp tục đo tốc độ và ghi hành trình khi bạn khoá màn hình."
+        UIAppFonts:
+          - GoogleSans-Regular.ttf
+          - GoogleSans-Medium.ttf
+          - GoogleSans-Bold.ttf
+          - DVN-Fredoka-Bold.ttf
+          - Digital-7.ttf
+          - Digital-7-Mono.ttf
+          - DigitalDreamNarrow.ttf
